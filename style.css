@@ -71,6 +71,7 @@ main{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;f
 @media (prefers-reduced-motion:reduce){.pulse i{animation:none}}
 .count{font-weight:600;margin:0;min-height:1.6em}
 
+/* chat room */
 #s-room{flex:1;min-height:0;padding:0;gap:0;position:relative}
 .room-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
 .room-info{display:flex;flex-direction:column;align-items:center;line-height:1.3;font-size:.95rem}
@@ -97,6 +98,7 @@ main{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;f
 .composer input:focus{border-color:var(--acc);outline:none}
 .counter{position:absolute;right:16px;bottom:70px;font-size:.8rem;color:var(--mute)}
 
+/* sheet + toast */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet-card{width:100%;max-width:560px;background:var(--bg);border-radius:22px 22px 0 0;padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:85dvh;overflow:auto}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -107,6 +109,7 @@ main{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;f
 
 .foot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:14px;font-size:.9rem}
 
+/* terms / privacy / rules pages */
 .doc main{max-width:680px;padding:8px 18px 36px;display:block}
 .doc h1{margin-bottom:.4rem}
 .doc h2{margin-top:1.6rem;font-size:1.15rem}

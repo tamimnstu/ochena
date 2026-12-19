@@ -6,11 +6,11 @@
 
 // ---------- 1) PASTE YOUR FIREBASE CONFIG HERE (the only place) ----------
 const FIREBASE_CONFIG = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://PASTE_YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  appId: "PASTE_YOUR_APP_ID",
+  apiKey: "AIzaSyCRcZLKR-KrHBVkW_N7VghI5NsAooQVt-0",
+  authDomain: "ochena-96b76.firebaseapp.com",
+  databaseURL: "https://ochena-96b76-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ochena-96b76",
+  appId: "1:31175505425:web:57c627d89108934f4ce3b0",
 };
 // --------------------------------------------------------------------------
 

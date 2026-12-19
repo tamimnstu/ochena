@@ -40,14 +40,15 @@ const profileFor = (room, seat) => { const x = hash(room); return { c: (x + seat
 /* ---------------- texts (Bangla + English) ---------------- */
 const TXT = {
   bn: {
-    toggleLang: "English", terms: "শর্তাবলি", privacy: "গোপনীয়তা", rules: "কমিউনিটি নিয়ম",
+    toggleLang: "English", online: "{n} জন অনলাইনে", terms: "শর্তাবলি", privacy: "গোপনীয়তা", rules: "কমিউনিটি নিয়ম",
     ageTitle: "আপনার বয়স কি ১৮ বা তার বেশি?",
     ageText: "এখানে অচেনা মানুষের সাথে কথা হয়, তাই শুধু ১৮ বছর বা তার বেশি বয়সীরা ঢুকতে পারবেন। চালিয়ে গেলে আপনি শর্তাবলি ও কমিউনিটি নিয়ম মেনে নিচ্ছেন।",
     ageYes: "হ্যাঁ, আমার বয়স ১৮+", ageNo: "না", ageNoMsg: "দুঃখিত, এই সাইট শুধু ১৮+ বয়সীদের জন্য।",
     homeTitle: "অচেনা কারও সাথে কথা বলুন",
     homeSub: "নাম লাগবে না, সাইন-আপ লাগবে না। চ্যাট কোথাও জমা থাকে না।",
     modeOne: "একজনের সাথে", modeOneSub: "একজন অচেনা মানুষের সাথে ১-১ চ্যাট",
-    modeGroup: "দলে আড্ডা", modeGroupSub: "২ থেকে ৫ জনের ছোট রুম",
+    modeGroup: "দলে আড্ডা", modeGroupSub: "একই রুমে ২ থেকে ৫ জন",
+    waitSubGroup: "৫ জন হলে সাথে সাথে শুরু। ২ জন থাকলে ৪৫ সেকেন্ড পরে শুরু হবে।",
     sizeTitle: "রুমে কতজন থাকবেন?", sizeN: "{n} জন", back: "ফিরে যান",
     waitTitle: "কাউকে খুঁজছি…", waitSub: "একটু অপেক্ষা করুন। রুম ভরলেই শুরু হবে।",
     waitCount: "{n}/{size} জন এসেছেন", cancel: "বাতিল করুন",
@@ -72,14 +73,15 @@ const TXT = {
     errSend: "মেসেজ যায়নি। আবার চেষ্টা করুন।",
   },
   en: {
-    toggleLang: "বাংলা", terms: "Terms", privacy: "Privacy", rules: "Community rules",
+    toggleLang: "বাংলা", online: "{n} online now", terms: "Terms", privacy: "Privacy", rules: "Community rules",
     ageTitle: "Are you 18 or older?",
     ageText: "You will talk to strangers here, so only people aged 18 or over can enter. By continuing you accept the Terms and Community Rules.",
     ageYes: "Yes, I am 18+", ageNo: "No", ageNoMsg: "Sorry, this site is only for people aged 18+.",
     homeTitle: "Talk to a stranger",
     homeSub: "No name, no sign-up. Chats are not saved anywhere.",
     modeOne: "One-to-One", modeOneSub: "Chat with one stranger",
-    modeGroup: "Group chat", modeGroupSub: "A small room of 2 to 5 people",
+    modeGroup: "Group chat", modeGroupSub: "2 to 5 people in one room",
+    waitSubGroup: "Starts right away at 5 people. With 2 or more it starts after 45 seconds.",
     sizeTitle: "How many people in the room?", sizeN: "{n} people", back: "Back",
     waitTitle: "Looking for people…", waitSub: "Please wait. The chat starts when the room is full.",
     waitCount: "{n}/{size} people here", cancel: "Cancel",
@@ -114,10 +116,10 @@ function applyLang() {
   document.querySelectorAll("[data-brand]").forEach((el) => { el.textContent = BRAND[lang]; });
   document.title = BRAND[lang];
   $("#langBtn").textContent = t("toggleLang");
-  buildSizes();
   document.querySelectorAll("[data-c]").forEach((el) => { el.textContent = nameOf(+el.dataset.c, +el.dataset.a); });
   if (S.room) renderRoomInfo();
   if (!$("#s-wait").hidden) updateWait();
+  renderOnline();
 }
 
 /* ---------------- filters: links, phone numbers, emails ---------------- */
@@ -154,11 +156,16 @@ function toast(msg) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
 }
 
-/* ---------------- home / size / end screens ---------------- */
-function buildSizes() {
-  const box = $("#sizes");
-  box.replaceChildren(...[2, 3, 4, 5].map((n) => h("button", { class: "btn", type: "button", onclick: () => startSearch("g" + n, n) }, t("sizeN", { n }))));
+/* ---------------- online counter ---------------- */
+let onlineCount = null;
+function renderOnline() {
+  document.querySelectorAll("[data-online]").forEach((el) => {
+    el.hidden = onlineCount === null;
+    if (onlineCount !== null) el.textContent = t("online", { n: onlineCount });
+  });
 }
+
+/* ---------------- home / size / end screens ---------------- */
 function endScreen(kind, err) {
   const map = {
     none: ["noneTitle", "noneText", "tryAgain"], alone: ["aloneTitle", "aloneText", "findNew"],
@@ -168,7 +175,7 @@ function endScreen(kind, err) {
   };
   const [title, text, btn] = map[kind];
   $("#endTitle").textContent = t(title);
-  $("#endText").textContent = t(text) + (err ? `  [${err.code || err.message || err}]` : "");
+  $("#endText").textContent = t(text) + (err ? `  [${err.code || err.message || err}${err.step ? " @ " + err.step : ""}]` : "");
   const p = $("#endPrimary");
   p.hidden = !btn;
   if (btn) p.textContent = t(btn);
@@ -177,6 +184,7 @@ function endScreen(kind, err) {
 
 /* ---------------- searching and joining ---------------- */
 function updateWait() {
+  $("#waitSub").textContent = t(S.key === "o" ? "waitSub" : "waitSubGroup");
   const n = Object.keys(S.members).length;
   $("#waitCount").textContent = S.room ? t("waitCount", { n, size: S.size }) : "";
 }
@@ -428,8 +436,7 @@ function wire() {
   $("#ageYes").onclick = () => { store.set("age18", "1"); show("s-home"); };
   $("#ageNoBtn").onclick = () => { $("#ageNo").hidden = false; $("#ageYes").hidden = true; };
   $("#modeOne").onclick = () => startSearch("o", 2);
-  $("#modeGroup").onclick = () => show("s-size");
-  $("#sizeBack").onclick = () => show("s-home");
+  $("#modeGroup").onclick = () => startSearch("g5", 5); // one group mode: 2 to 5 people
   $("#waitCancel").onclick = async () => { S.token++; await leaveCurrent(); show("s-home"); };
   $("#endPrimary").onclick = () => startSearch(S.key, S.size);
   $("#endHome").onclick = () => show("s-home");
@@ -453,6 +460,7 @@ async function boot() {
     console.error(e);
     return endScreen("error", e);
   }
+  DB.watchOnline((n) => { onlineCount = n; renderOnline(); });
   show(store.get("age18") ? "s-home" : "s-age");
 }
 boot();

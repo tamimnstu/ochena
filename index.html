@@ -41,6 +41,7 @@
   <section id="s-home" class="screen" hidden>
     <h1 data-i18n="homeTitle"></h1>
     <p class="muted" data-i18n="homeSub"></p>
+    <p class="online" data-online hidden></p>
     <button id="modeOne" class="mode" type="button">
       <svg viewBox="0 0 44 28" width="56" height="36" aria-hidden="true"><circle cx="15" cy="14" r="11" fill="var(--acc)"/><circle cx="29" cy="14" r="11" fill="var(--sun)" fill-opacity=".92"/></svg>
       <span><strong data-i18n="modeOne"></strong><small data-i18n="modeOneSub"></small></span>
@@ -51,18 +52,12 @@
     </button>
   </section>
 
-  <!-- Group size -->
-  <section id="s-size" class="screen" hidden>
-    <h1 data-i18n="sizeTitle"></h1>
-    <div class="sizes" id="sizes"></div>
-    <button id="sizeBack" class="btn ghost" type="button" data-i18n="back"></button>
-  </section>
-
   <!-- Searching -->
   <section id="s-wait" class="screen center" hidden>
     <div class="pulse" aria-hidden="true"><i></i><i></i></div>
     <h2 data-i18n="waitTitle"></h2>
-    <p class="muted" data-i18n="waitSub"></p>
+    <p id="waitSub" class="muted" data-i18n="waitSub"></p>
+    <p class="online" data-online hidden></p>
     <p id="waitCount" class="count" aria-live="polite"></p>
     <button id="waitCancel" class="btn ghost" type="button" data-i18n="cancel"></button>
   </section>

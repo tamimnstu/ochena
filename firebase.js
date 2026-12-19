@@ -24,6 +24,8 @@ import {
 const DAY = 86400000;
 let auth, db, offset = 0;
 const R = (p) => ref(db, p);
+// tag an error with the step that failed (shown on the error screen to help debugging)
+const at = (name, p) => Promise.resolve(p).catch((e) => { e.step = e.step || name; throw e; });
 const sizeOf = (key) => (key === "o" ? 2 : Number(key.slice(1)));
 
 export const isConfigured = () => !/PASTE/.test(FIREBASE_CONFIG.apiKey);
@@ -46,7 +48,7 @@ export async function init() {
 // Returns the time (ms) until which this user is blocked, or 0 if not blocked.
 export async function blockedUntil() {
   const id = uid();
-  const snap = await get(R(`strikes/${id}`));
+  const snap = await at("read strikes", get(R(`strikes/${id}`)));
   const live = {};
   const jobs = [];
   snap.forEach((c) => {
@@ -103,7 +105,7 @@ async function takeMember(room, seat, id, profile) {
 export async function joinOrCreate(key, profileFor) {
   const id = uid();
   const size = sizeOf(key);
-  const snap = await get(R(`lobby/${key}`));
+  const snap = await at("read lobby", get(R(`lobby/${key}`)));
   const list = [];
   snap.forEach((c) => { list.push({ id: c.key, t: c.val().t || 0 }); });
   list.sort((a, b) => a.t - b.t); // fill the oldest waiting room first
@@ -137,13 +139,13 @@ export async function joinOrCreate(key, profileFor) {
   // nobody to join: make a new room and wait
   const roomId = push(R("rooms")).key;
   const profile = profileFor(roomId, 1);
-  await set(R(`rooms/${roomId}`), {
+  await at("create room", set(R(`rooms/${roomId}`), {
     meta: { key, size, createdAt: serverTimestamp() },
     seats: { s1: id },
     members: { [id]: profile },
-  });
-  await armDisconnect(roomId, 1, id);
-  await set(R(`lobby/${key}/${roomId}`), { t: serverTimestamp() });
+  }));
+  await at("arm disconnect", armDisconnect(roomId, 1, id));
+  await at("write lobby", set(R(`lobby/${key}/${roomId}`), { t: serverTimestamp() }));
   return { roomId, seat: 1, profile, created: true };
 }
 
@@ -228,4 +230,35 @@ export async function submitReport({ room, targetUid, targetName, reason, messag
       break;
     } catch (e) { /* slot taken or this room already reported them: try next / stop */ }
   }
+}
+
+/* ---------------- self-test (used by check.html) ---------------- */
+// Runs every database step once, alone, and reports which one fails.
+export async function diagnose(log) {
+  const id = uid();
+  const room = push(R("rooms")).key;
+  const b = `rooms/${room}`;
+  const run = async (name, fn) => {
+    try { await fn(); log("OK    " + name); return true; }
+    catch (e) { log("FAIL  " + name + "   ->   " + (e.code || e.message)); return false; }
+  };
+  await run("1. read strikes", () => get(R(`strikes/${id}`)));
+  await run("2. read lobby", () => get(R("lobby/o")));
+  const made = await run("3. create room", () => set(R(b), {
+    meta: { key: "o", size: 2, createdAt: serverTimestamp() },
+    seats: { s1: id },
+    members: { [id]: { c: 0, a: 0, s: "s1" } },
+  }));
+  if (!made) { log("(stopped: later steps need the room)"); return; }
+  await run("4. arm disconnect", () => armDisconnect(room, 1, id));
+  await run("5. write lobby", () => set(R(`lobby/o/${room}`), { t: serverTimestamp() }));
+  await run("6. read my room", () => get(R(`${b}/meta`)));
+  await run("7. mark started", () => set(R(`${b}/startedAt`), serverTimestamp()));
+  await run("8. typing", () => set(R(`${b}/typing/${id}`), true));
+  await run("9. send message", () => sendMessage(room, { c: 0, a: 0, x: "test" }));
+  await run("10. cleanup (leave + delete room)", async () => {
+    await leaveRoom(room, 1, "o");
+    const gone = await get(R(`${b}/meta`)).then(() => "unknown").catch(() => "gone");
+    if (gone === "unknown") throw new Error("room still readable");
+  });
 }

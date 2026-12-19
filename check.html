@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-test</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:20px;max-width:720px;margin-inline:auto}
+  button{font:600 18px inherit;padding:14px 22px;border:0;border-radius:12px;background:#0B7A75;color:#fff;cursor:pointer}
+  pre{background:#f3f6f4;padding:14px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Self-test</h1>
+<p>Press the button, wait about 10 seconds, then send a screenshot of the result.</p>
+<button id="go" type="button">Run test</button>
+<pre id="out">(not run yet)</pre>
+<script type="module">
+import * as DB from "./firebase.js";
+const out = document.getElementById("out");
+const log = (m) => { out.textContent += "\n" + m; };
+document.getElementById("go").onclick = async () => {
+  out.textContent = "Starting...";
+  try {
+    if (!DB.isConfigured()) { log("FAIL  config not filled in firebase.js"); return; }
+    await DB.init();
+    log("OK    0. anonymous sign-in (uid " + DB.uid().slice(0, 6) + "...)");
+    await DB.diagnose(log);
+    log("\nDone.");
+  } catch (e) {
+    log("FAIL  0. sign-in/start   ->   " + (e.code || e.message));
+  }
+};
+</script>
+</body>
+</html>

@@ -159,7 +159,7 @@ function buildSizes() {
   const box = $("#sizes");
   box.replaceChildren(...[2, 3, 4, 5].map((n) => h("button", { class: "btn", type: "button", onclick: () => startSearch("g" + n, n) }, t("sizeN", { n }))));
 }
-function endScreen(kind) {
+function endScreen(kind, err) {
   const map = {
     none: ["noneTitle", "noneText", "tryAgain"], alone: ["aloneTitle", "aloneText", "findNew"],
     closed: ["closedTitle", "closedText", "findNew"], dropped: ["droppedTitle", "droppedText", "findNew"],
@@ -168,7 +168,7 @@ function endScreen(kind) {
   };
   const [title, text, btn] = map[kind];
   $("#endTitle").textContent = t(title);
-  $("#endText").textContent = t(text);
+  $("#endText").textContent = t(text) + (err ? `  [${err.code || err.message || err}]` : "");
   const p = $("#endPrimary");
   p.hidden = !btn;
   if (btn) p.textContent = t(btn);
@@ -194,7 +194,7 @@ async function startSearch(key, size, keepTimer = false) {
     enterRoom(r);
   } catch (e) {
     console.error(e);
-    if (tok === S.token) endScreen("error");
+    if (tok === S.token) endScreen("error", e);
   }
 }
 
@@ -451,7 +451,7 @@ async function boot() {
     S.uid = await DB.init();
   } catch (e) {
     console.error(e);
-    return endScreen("error");
+    return endScreen("error", e);
   }
   show(store.get("age18") ? "s-home" : "s-age");
 }

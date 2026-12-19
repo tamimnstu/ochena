@@ -15,7 +15,7 @@ Plain HTML/CSS/JS + Firebase (free Spark plan) + GitHub Pages. No build tools, n
 
 ## Assumptions I made
 
-- Group sizes 2-5 each have their own queue. "One-to-One" has its own queue too.
+- There are two queues: One-to-One, and one Group queue (a room holds up to 5). The group starts at once when 5 people are in, or after 45 seconds if 2 or more are there. Change `startSearch("g5", 5)` in `app.js` if you want a different maximum.
 - The 45-second group wait counts from when the room was created.
 - Names come from your seat number, so nobody in a room shares a name.
 - The 24-hour block triggers when **3 different rooms** report the same person.

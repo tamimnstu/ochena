@@ -232,6 +232,19 @@ export async function submitReport({ room, targetUid, targetName, reason, messag
   }
 }
 
+/* ---------------- how many people are online ---------------- */
+// Marks me as online (removed automatically when I close the tab) and reports the
+// number of online people to cb(n). cb(null) means the count is not available.
+export function watchOnline(cb) {
+  const me = R(`presence/${uid()}`);
+  const offC = onValue(R(".info/connected"), async (s) => {
+    if (s.val() !== true) return;
+    try { await onDisconnect(me).remove(); await set(me, true); } catch (e) { /* ignore */ }
+  });
+  const offP = onValue(R("presence"), (s) => cb(s.size), () => cb(null));
+  return () => { offC(); offP(); };
+}
+
 /* ---------------- self-test (used by check.html) ---------------- */
 // Runs every database step once, alone, and reports which one fails.
 export async function diagnose(log) {

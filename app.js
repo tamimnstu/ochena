@@ -458,7 +458,8 @@ async function boot() {
     console.error(e);
     return endScreen("error", e);
   }
-  DB.watchOnline((n) => { onlineCount = n; renderOnline(); });
   show(store.get("age18") ? "s-home" : "s-age");
+  try { DB.watchOnline((n) => { onlineCount = n; renderOnline(); }); } // the counter must never break the site
+  catch (e) { console.warn("online counter unavailable", e); }
 }
 boot();
